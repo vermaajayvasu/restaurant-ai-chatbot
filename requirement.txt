@@ -1,0 +1,8 @@
+flask
+flask-cors
+langchain-community
+langchain-openai
+langchain-text-splitters
+faiss-cpu
+sentence-transformers
+numpy

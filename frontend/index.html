@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>GreenLeaf Bistro — Customer Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:wght@500&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --green:    #1D9E75;
+          --green-dk: #0F6E56;
+          --green-lt: #E1F5EE;
+          --bg:       #F7F6F2;
+          --card:     #FFFFFF;
+          --border:   rgba(0,0,0,0.08);
+          --text:     #1a1a18;
+          --muted:    #6b6b65;
+          --chip-bg:  #EDECEA;
+          --user-bg:  #1D9E75;
+          --bot-bg:   #F0EFE9;
+          --radius:   16px;
+          --shadow:   0 8px 40px rgba(0,0,0,0.10);
+        }
+
+        body {
+          font-family: 'DM Sans', sans-serif;
+          background: var(--bg);
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 24px;
+        }
+
+        /* subtle leaf pattern background */
+        body::before {
+          content: '';
+          position: fixed;
+          inset: 0;
+          background-image:
+            radial-gradient(circle at 20% 20%, rgba(29,158,117,0.06) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(29,158,117,0.04) 0%, transparent 50%);
+          pointer-events: none;
+        }
+
+        .wrapper {
+          width: 100%;
+          max-width: 480px;
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+        }
+
+        /* ── Brand bar ── */
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 0 4px 16px;
+        }
+        .brand-icon {
+          width: 40px; height: 40px;
+          background: var(--green);
+          border-radius: 12px;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 20px;
+        }
+        .brand-name {
+          font-family: 'Playfair Display', serif;
+          font-size: 20px;
+          color: var(--text);
+          letter-spacing: -0.3px;
+        }
+        .brand-tag {
+          font-size: 12px;
+          color: var(--muted);
+          margin-top: 1px;
+        }
+        .online-dot {
+          width: 7px; height: 7px;
+          background: #22c55e;
+          border-radius: 50%;
+          margin-left: auto;
+          box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
+          animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+          0%,100% { box-shadow: 0 0 0 2px rgba(34,197,94,0.25); }
+          50%      { box-shadow: 0 0 0 5px rgba(34,197,94,0.10); }
+        }
+
+        /* ── Chat card ── */
+        .chat-card {
+          background: var(--card);
+          border-radius: var(--radius);
+          box-shadow: var(--shadow);
+          border: 1px solid var(--border);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          height: 560px;
+        }
+
+        /* ── Messages ── */
+        #messages {
+          flex: 1;
+          overflow-y: auto;
+          padding: 20px 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          scroll-behavior: smooth;
+        }
+        #messages::-webkit-scrollbar { width: 4px; }
+        #messages::-webkit-scrollbar-track { background: transparent; }
+        #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .msg {
+          max-width: 82%;
+          padding: 11px 15px;
+          font-size: 14px;
+          line-height: 1.6;
+          border-radius: 14px;
+          animation: fadeUp 0.2s ease;
+        }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(6px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .msg.user {
+          align-self: flex-end;
+          background: var(--user-bg);
+          color: #fff;
+          border-bottom-right-radius: 4px;
+        }
+        .msg.bot {
+          align-self: flex-start;
+          background: var(--bot-bg);
+          color: var(--text);
+          border-bottom-left-radius: 4px;
+        }
+        .msg.typing {
+          color: var(--muted);
+          font-style: italic;
+          font-size: 13px;
+        }
+
+        /* ── Quick chips ── */
+        .chips-wrap {
+          padding: 4px 16px 12px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .chip {
+          font-size: 12px;
+          padding: 5px 12px;
+          border-radius: 20px;
+          background: var(--chip-bg);
+          color: var(--muted);
+          border: none;
+          cursor: pointer;
+          font-family: 'DM Sans', sans-serif;
+          transition: background 0.15s, color 0.15s;
+        }
+        .chip:hover {
+          background: var(--green-lt);
+          color: var(--green-dk);
+        }
+
+        /* ── Input row ── */
+        .input-row {
+          display: flex;
+          gap: 8px;
+          padding: 12px 14px;
+          border-top: 1px solid var(--border);
+          background: #fafaf8;
+        }
+        #user-input {
+          flex: 1;
+          padding: 10px 14px;
+          font-size: 14px;
+          font-family: 'DM Sans', sans-serif;
+          border-radius: 10px;
+          border: 1px solid var(--border);
+          background: var(--card);
+          color: var(--text);
+          outline: none;
+          transition: border-color 0.15s;
+        }
+        #user-input::placeholder { color: #bbb; }
+        #user-input:focus { border-color: var(--green); }
+
+        #send-btn {
+          padding: 10px 18px;
+          border-radius: 10px;
+          border: none;
+          background: var(--green);
+          color: #fff;
+          font-size: 14px;
+          font-weight: 500;
+          font-family: 'DM Sans', sans-serif;
+          cursor: pointer;
+          transition: background 0.15s, opacity 0.15s;
+        }
+        #send-btn:hover   { background: var(--green-dk); }
+        #send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ── Footer note ── */
+        .footer-note {
+          text-align: center;
+          font-size: 11px;
+          color: var(--muted);
+          padding-top: 12px;
+          opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <div class="brand">
+        <div class="brand-icon">🌿</div>
+        <div>
+            <div class="brand-name">GreenLeaf Bistro</div>
+            <div class="brand-tag">Customer support</div>
+        </div>
+        <div class="online-dot" title="Online"></div>
+    </div>
+
+    <div class="chat-card">
+        <div id="messages">
+            <div class="msg bot">
+                Hi! I'm the GreenLeaf Bistro assistant 🍃<br>
+                Ask me about our menu, hours, delivery, reservations, offers, or anything else!
+            </div>
+        </div>
+
+        <div class="chips-wrap" id="chips">
+            <button class="chip" onclick="sendChip(this)">Opening hours</button>
+            <button class="chip" onclick="sendChip(this)">Free delivery?</button>
+            <button class="chip" onclick="sendChip(this)">Student discount</button>
+            <button class="chip" onclick="sendChip(this)">Reservation policy</button>
+            <button class="chip" onclick="sendChip(this)">Refund policy</button>
+            <button class="chip" onclick="sendChip(this)">Payment methods</button>
+        </div>
+
+        <div class="input-row">
+            <input id="user-input" type="text" placeholder="Ask something about GreenLeaf Bistro…" autocomplete="off"/>
+            <button id="send-btn" onclick="handleSend()">Send</button>
+        </div>
+    </div>
+
+    <div class="footer-note">Powered by GreenLeaf Bistro · RAG-based assistant</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+    const history = [];
+
+    function addMsg(text, role) {
+      const el = document.createElement('div');
+      el.className = 'msg ' + role;
+
+      // ✅ Detect menu response → render bullets nicely
+      if (text.includes('₹')) {
+        const items = text.split('\n').filter(i => i.trim() !== '');
+        el.innerHTML = `<ul>${items.map(i => `<li>${i.replace('-', '').trim()}</li>`).join('')}</ul>`;
+      } else {
+        el.textContent = text;
+      }
+
+      const box = document.getElementById('messages');
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+
+      return el;
+    }
+
+    function sendChip(btn) {
+      document.getElementById('user-input').value = btn.textContent;
+      handleSend();
+    }
+
+    async function handleSend() {
+      const input = document.getElementById('user-input');
+      const btn = document.getElementById('send-btn');
+      const query = input.value.trim();
+      if (!query) return;
+
+      input.value = '';
+      btn.disabled = true;
+
+      addMsg(query, 'user');
+      document.getElementById('chips').style.display = 'none';
+
+      const typing = addMsg('Typing…', 'bot typing');
+      history.push({ role: 'user', content: query });
+
+      try {
+        const res = await fetch('http://127.0.0.1:5000/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, history })
+        });
+
+        const data = await res.json();
+
+        console.log("FLASK RESPONSE:", data);
+
+        typing.remove();
+        addMsg(data.reply, 'bot');
+
+        history.push({ role: 'assistant', content: data.reply });
+
+      } catch (err) {
+        typing.remove();
+        addMsg('Server not responding. Check Flask.', 'bot');
+        console.error("ERROR:", err);
+      }
+
+      btn.disabled = false;
+      input.focus();
+    }
+
+    document.getElementById('user-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSend();
+    });
+</script>
+
+
+<!--
+====================================================================
+FLASK BACKEND (app.py) — run this separately with: python app.py
+====================================================================
+
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores import FAISS
+import numpy as np
+
+app = Flask(__name__)
+CORS(app)
+
+doc = """...your full restaurant doc here..."""
+
+embed    = HuggingFaceEmbeddings(model_name='all-MiniLM-L6-v2')
+splitter = RecursiveCharacterTextSplitter(chunk_size=100, chunk_overlap=10)
+chunks   = splitter.split_text(doc)
+index    = FAISS.from_texts(chunks, embedding=embed)
+
+def ret_faq(query):
+    q   = embed.embed_query(query)
+    qnp = np.array(q).astype("float32").reshape(1, -1)
+    D, I = index.index.search(qnp, k=5)
+    return [str(chunks[i]) for i in I[0]]
+
+@app.route("/ask", methods=["POST"])
+def ask():
+    query   = request.get_json().get("query", "")
+    context = "\n".join(ret_faq(query))
+    return jsonify({"context": context})
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)
+
+====================================================================
+-->
+</body>
+</html>
